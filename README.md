@@ -20,6 +20,13 @@ python -m race_engineer.cli strategy --circuit Sakhir --modes
 python -m race_engineer.cli call --circuit Monza --lap 28 --compound MEDIUM --tyre-age 27
 ```
 
+## Run the dashboard online
+
+The dashboard is ready for [Streamlit Community Cloud](https://share.streamlit.io) (free):
+**Create app → Deploy a public app from GitHub**, pick this repository, branch `main`,
+main file `race_engineer/dashboard/app.py`, and Python 3.12 under *Advanced settings*.
+`requirements.txt` installs the package; the trained models in `artifacts/` load on start.
+
 ## What the data is
 
 Everything is currently trained and evaluated on **synthetic races** produced by

@@ -117,7 +117,7 @@ with tab_strategy:
     style(fig, "Stints by strategy — top 5 found and the rule-based baselines (gap to best)", "Lap", "", 380)
     fig.update_layout(barmode="overlay", hovermode="closest", xaxis_range=[0, CIRCUITS[circuit].total_laps * 1.12])
     fig.update_yaxes(showgrid=False, tickfont=dict(color=INK))
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
     left, right = st.columns([3, 2])
     with left:
@@ -132,12 +132,12 @@ with tab_strategy:
                                yanchor="bottom", font=dict(color=MUTED, size=11))
         style(fig, "Predicted lap time, pit-stop time excluded", "Lap", "Lap time (s)")
         fig.update_traces(hovertemplate="%{y:.2f} s")
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     with right:
         st.subheader("Why this strategy")
         st.markdown("\n".join(f"- {r}" for r in reasons))
     with st.expander("All ranked strategies (table)"):
-        st.dataframe(res.summary.head(50).round(2), use_container_width=True, hide_index=True)
+        st.dataframe(res.summary.head(50).round(2), width="stretch", hide_index=True)
 
 # ------------------------------------------------------------------ pit call
 with tab_call:
@@ -160,7 +160,7 @@ with tab_call:
             {"option": label, "best plan from here": call[k]["strategy"],
              "time to flag (s)": round(call[k]["total_time_s"], 1)}
             for k, label in (("pit_now", f"Pit at the end of lap {lap}"), ("stay_out", "Stay out")) if call[k]])
-        st.dataframe(options, use_container_width=True, hide_index=True)
+        st.dataframe(options, width="stretch", hide_index=True)
         first = pd.Series([p.stints[0].laps if p.n_stops else None for p in call["result"].plans])
         window = call["result"].summary.assign(pit_lap=first + lap - 1).dropna(subset=["pit_lap"])
         window = window.groupby("pit_lap", as_index=False)["total_time_s"].min()
@@ -170,7 +170,7 @@ with tab_call:
                                    hovertemplate="Pit on lap %{x}: +%{y:.2f} s<extra></extra>"))
         style(fig, "Cost of pitting on each lap (best plan for that pit lap, vs the optimum)", "Next pit stop on lap", "Time lost (s)")
         fig.update_layout(hovermode="closest")
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
 # ------------------------------------------------------------------ tyres & fuel
 with tab_tyres:
@@ -184,7 +184,7 @@ with tab_tyres:
                 fig.add_scatter(x=ages, y=deg.curve(circuit, comp_name, ages), name=comp_name.title(),
                                 line=dict(color=COMPOUND_COLOR[comp_name], width=2), hovertemplate="%{y:+.2f} s")
         style(fig, f"Tyre degradation at {circuit}: lap-time delta vs a fresh Medium", "Tyre age (laps)", "Delta (s)")
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
         st.caption("Estimated from race laps with driver/session effects and race progression removed. "
                    "Fuel burn-off and track evolution are not separated from each other: both are absorbed by a "
                    f"single progression term (averaging {deg.progression_s_per_lap[circuit]:+.3f} s per lap here).")
@@ -194,12 +194,12 @@ with tab_tyres:
                                    hovertemplate="%{y:.1f} kg<extra></extra>"))
         style(fig, "Projected fuel load for the recommended strategy", "Lap", "Fuel at lap start (kg)")
         fig.update_yaxes(rangemode="tozero")
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
         burn = pace.fuel_table(circuit)
         st.caption("Expected burn per lap: " + " · ".join(f"{m} {kg:.2f} kg" for m, kg in burn.items())
                    + ". Fuel quantities are simulator values; public timing data does not contain them.")
     st.dataframe(deg.table().query("circuit == @circuit").drop(columns="circuit").round(3),
-                 use_container_width=True, hide_index=True)
+                 width="stretch", hide_index=True)
 
 # ------------------------------------------------------------------ model quality
 with tab_models:
@@ -210,7 +210,7 @@ with tab_models:
     st.subheader("Lap-time prediction on unseen sessions")
     st.caption(f"Held-out season, whole sessions unseen in training. Selected **{lt['selected']}** by "
                f"{lt['selection_rule']}. R² is on the delta to each circuit's reference lap.")
-    st.dataframe(table.round(3), use_container_width=True)
+    st.dataframe(table.round(3), width="stretch")
     left, right = st.columns(2)
     with left:
         p = A["preds"][A["preds"]["circuit"] == circuit]
@@ -223,7 +223,7 @@ with tab_models:
                         hovertemplate="actual %{x:.2f} s · predicted %{y:.2f} s<extra></extra>")
         style(fig, f"Predicted vs actual lap time at {circuit} (test laps)", "Actual (s)", "Predicted (s)")
         fig.update_layout(hovermode="closest")
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     with right:
         err = pd.DataFrame(lt["error_breakdown"]["circuit"]).sort_values("mae")
         fig = go.Figure(go.Bar(x=err["mae"], y=err["circuit"], orientation="h", marker_color=SERIES[0], width=0.55,
@@ -232,10 +232,10 @@ with tab_models:
         style(fig, "Test MAE by circuit", "Mean absolute error (s)", "")
         fig.update_layout(hovermode="closest")
         fig.update_yaxes(showgrid=False, tickfont=dict(color=INK))
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     if metrics["fuel"]:
         st.subheader("Fuel burned per lap (kg)")
-        st.dataframe(pd.DataFrame({k: v["test"] for k, v in metrics["fuel"].items()}).T.round(4), use_container_width=True)
+        st.dataframe(pd.DataFrame({k: v["test"] for k, v in metrics["fuel"].items()}).T.round(4), width="stretch")
         st.caption("telemetry_linear sees only telemetry and circuit; baseline_circuit_mode_mean is given the "
                    "drive-mode label and is the table the simulator uses to project fuel.")
     if A["strategy_eval"] is not None:
@@ -244,7 +244,7 @@ with tab_models:
                    "Regret is time lost to the true optimum; gains are time saved vs each rule-based baseline.")
         ev = A["strategy_eval"]
         st.dataframe(ev[ev["deg_scale"] == 1.0].drop(columns=["deg_scale", "predicted_time_s"]).round(2),
-                     use_container_width=True, hide_index=True)
+                     width="stretch", hide_index=True)
 
 # ------------------------------------------------------------------ telemetry
 with tab_tel:
@@ -267,6 +267,6 @@ with tab_tel:
                                    shape="hv" if col != "speed" else "linear"),
                                    hovertemplate=f"%{{y:.0f}} {unit}<extra></extra>"))
         style(fig, title, "Distance (m)" if col == "gear" else "", unit, 220 if col == "speed" else 160)
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     st.caption("Telemetry traces are synthesised with irregular sampling; lap features are time-weighted. "
                f"Samples this lap: {len(tel)}, drive mode: {row['drive_mode']}.")
