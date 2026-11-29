@@ -1,5 +1,7 @@
 # AI Race Engineer
 
+**Project page and strategy demo: [gamersusshal-bit.github.io/AI-race-engineer](https://gamersusshal-bit.github.io/AI-race-engineer/)**
+
 Telemetry and race context → lap-time, tyre and fuel models → race simulation →
 strategy recommendations with explanations.
 
